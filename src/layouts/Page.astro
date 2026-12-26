@@ -5,6 +5,7 @@ import { Image } from 'astro:assets';
 import '../styles/global.css';
 import engraving from '../assets/engraving.png';
 import { url } from '../lib/urls';
+import { author } from '../lib/author';
 interface Props { title?: string; heading?: string }
 const { title, heading } = Astro.props;
 const name = 'Departamento Municipal de Discos';
@@ -54,8 +55,13 @@ const og = new URL(url('og.png'), Astro.site).href;
 		</main>
 		<footer>
 			<p>O Departamento Municipal de Discos não existe. Artistas, selos, discos, datas e preços são inventados, e nada é vendido nem enviado.</p>
-			<p>Projeto de portfólio de <a href="https://github.com/trindadeeesx">trindadeeesx</a></p>
+			<p>Projeto de portfólio de <a href={author.url}>{author.name}</a></p>
+			<p class="legal"><a href={url('privacidade/')}>Política de privacidade</a> <a href={url('termos/')}>Termos de uso</a></p>
 		</footer>
+		<div class="notice" id="notice" role="region" aria-label="Aviso de cookies" hidden>
+			<p><b>Aviso nº 1:</b> este site não usa cookies nem rastreia ninguém. Só guarda, no seu navegador, o carrinho e o seu "Entendi". <a href={url('privacidade/')}>Saber mais</a></p>
+			<button type="button" id="notice-ok">Entendi</button>
+		</div>
 		<script>
 			import '../scripts/main';
 		</script>
