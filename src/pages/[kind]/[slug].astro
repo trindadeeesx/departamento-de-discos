@@ -9,8 +9,9 @@ export function getStaticPaths() {
 	const shelves = new Map<string, { kind: string; slug: string; heading: string; list: Item[] }>();
 	const put = (kind: string, id: string, heading: string, record: Item) => {
 		const key = `${kind}/${id}`;
-		if (!shelves.has(key)) shelves.set(key, { kind, slug: id, heading, list: [] });
-		shelves.get(key)!.list.push(record);
+		const shelf = shelves.get(key) ?? { kind, slug: id, heading, list: [] };
+		shelf.list.push(record);
+		shelves.set(key, shelf);
 	};
 	for (const r of records) {
 		put('gaveta', slug(r.drawer), `Gaveta: ${r.drawer}`, r);

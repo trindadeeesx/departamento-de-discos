@@ -1,9 +1,13 @@
-import { defineConfig } from 'astro/config';
+import { defineSite, googleFont } from '@trindade/astro-config';
 
-declare const process: { env: Record<string, string | undefined> };
-
-/** Set SITE_URL in the build once the address exists, so the share preview gets absolute links. */
-export default defineConfig({
-	site: process.env.SITE_URL || 'http://localhost:4321',
-	base: process.env.BASE_PATH || '/',
+export default defineSite({
+	slug: 'departamento-de-discos',
+	fonts: [
+		googleFont({
+			name: 'Tinos',
+			cssVariable: '--font-tinos',
+			weights: [400, 700],
+			fallbacks: ['serif'],
+		}),
+	],
 });

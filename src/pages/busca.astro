@@ -5,7 +5,13 @@ import { records } from '../data/records';
 ---
 
 <Page title="Busca" heading="Busca no acervo">
-	<p id="result" role="status">Todos os {records.length} discos.</p>
-	<noscript><p>A busca precisa de JavaScript. O acervo inteiro está abaixo.</p></noscript>
-	<div id="results"><Records records={records} /></div>
+	<p id="result" role="status">
+		Todos os {records.length} discos.
+	</p>
+	<noscript>
+		<p>A busca precisa de JavaScript. O acervo inteiro está abaixo.</p>
+	</noscript>
+	<div id="results">
+		<Records records={records} />
+	</div>
 </Page>

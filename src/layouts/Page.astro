@@ -1,17 +1,20 @@
 ---
-import '@fontsource/tinos/400.css';
-import '@fontsource/tinos/700.css';
-import { Image } from 'astro:assets';
+import { Font, Image } from 'astro:assets';
 import '../styles/global.css';
 import engraving from '../assets/engraving.png';
 import { url } from '../lib/urls';
 import { author } from '../lib/author';
-interface Props { title?: string; heading?: string }
+interface Props {
+	title?: string;
+	heading?: string;
+}
 const { title, heading } = Astro.props;
 const name = 'Departamento Municipal de Discos';
 const fullTitle = title ? `${title} | ${name}` : name;
-const description = 'Repartição fictícia que vende vinil que não existe: diretório por gaveta, boletim com resenhas e busca no acervo.';
+const description =
+	'Repartição fictícia que vende vinil que não existe: diretório por gaveta, boletim com resenhas e busca no acervo.';
 const og = new URL(url('og.png'), Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -22,6 +25,9 @@ const og = new URL(url('og.png'), Astro.site).href;
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<meta property="og:type" content="website" />
+		<link rel="canonical" href={canonical} />
+		<meta property="og:url" content={canonical} />
+		<Font cssVariable="--font-tinos" />
 		<meta property="og:locale" content="pt_BR" />
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
@@ -35,10 +41,20 @@ const og = new URL(url('og.png'), Astro.site).href;
 		<header>
 			<a class="brand" href={url()}>
 				<Image src={engraving} width={180} alt="" loading="eager" />
-				<span><b>Departamento Municipal de Discos</b><small>Protocolo, acervo e venda de vinil desde 1974 (mentira: é um projeto de portfólio)</small></span>
+				<span>
+					<b>Departamento Municipal de Discos</b>
+					<small>
+						Protocolo, acervo e venda de vinil desde 1974 (mentira: é um projeto de portfólio)
+					</small>
+				</span>
 			</a>
 			<form class="search" action={url('busca/')} role="search">
-				<input type="search" name="q" aria-label="Procurar disco, artista, faixa ou selo" placeholder="disco, artista, faixa ou selo" />
+				<input
+					type="search"
+					name="q"
+					aria-label="Procurar disco, artista, faixa ou selo"
+					placeholder="disco, artista, faixa ou selo"
+				/>
 				<button type="submit">Procurar no acervo</button>
 			</form>
 			<nav>
@@ -46,7 +62,9 @@ const og = new URL(url('og.png'), Astro.site).href;
 				<a href={url('novidades/')}>Novidades</a>
 				<a href={url('boletim/')}>Boletim</a>
 				<a href={url('expediente/')}>Expediente</a>
-				<a href={url('carrinho/')}>Carrinho (<span id="cart-count">0</span>)</a>
+				<a href={url('carrinho/')}>
+					Carrinho (<span id="cart-count">0</span>)
+				</a>
 			</nav>
 		</header>
 		<main>
@@ -54,13 +72,26 @@ const og = new URL(url('og.png'), Astro.site).href;
 			<slot />
 		</main>
 		<footer>
-			<p>O Departamento Municipal de Discos não existe. Artistas, selos, discos, datas e preços são inventados, e nada é vendido nem enviado.</p>
-			<p>Projeto de portfólio de <a href={author.url}>{author.name}</a></p>
-			<p class="legal"><a href={url('privacidade/')}>Política de privacidade</a> <a href={url('termos/')}>Termos de uso</a></p>
+			<p>
+				O Departamento Municipal de Discos não existe. Artistas, selos, discos, datas e preços são
+				inventados, e nada é vendido nem enviado.
+			</p>
+			<p>
+				Projeto de portfólio de <a href={author.url}>{author.name}</a>
+			</p>
+			<p class="legal">
+				<a href={url('privacidade/')}>Política de privacidade</a>{' '}
+				<a href={url('termos/')}>Termos de uso</a>
+			</p>
 		</footer>
 		<div class="notice" id="notice" role="region" aria-label="Aviso de cookies" hidden>
-			<p><b>Aviso nº 1:</b> este site não usa cookies nem rastreia ninguém. Só guarda, no seu navegador, o carrinho e o seu "Entendi". <a href={url('privacidade/')}>Saber mais</a></p>
-			<button type="button" id="notice-ok">Entendi</button>
+			<p>
+				<b>Aviso nº 1:</b> este site não usa cookies nem rastreia ninguém. Só guarda, no seu
+				navegador, o carrinho e o seu "Entendi". <a href={url('privacidade/')}>Saber mais</a>
+			</p>
+			<button type="button" id="notice-ok">
+				Entendi
+			</button>
 		</div>
 		<script>
 			import '../scripts/main';

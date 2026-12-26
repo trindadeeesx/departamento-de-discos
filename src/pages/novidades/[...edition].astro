@@ -8,7 +8,7 @@ import { date } from '../../lib/urls';
 export function getStaticPaths() {
 	return [undefined, ...editions].map((edition) => ({ params: { edition } }));
 }
-const edition = Astro.params.edition ?? editions[0]!;
+const edition = Astro.params.edition ?? editions[0] ?? '';
 ---
 
 <Page title={`Boletim de ${date(edition)}`} heading={`Boletim de ${date(edition)}`}>
