@@ -1,128 +1,60 @@
 ---
-import { Image } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import '../styles/home.css';
-import engraving from '../assets/engraving.png';
-import { records } from '../data/records';
-import { money, url } from '../lib/urls';
+import Page from '../layouts/Page.astro';
+import { decade, editions, records, slug, tally } from '../data/records';
+import { date, money, url } from '../lib/urls';
 
-const quotes = [
-	['SAMBA', 'R$ 42,10', '+0,35'], ['BOLERO', 'R$ 18,75', '-0,20'], ['FORRÓ', 'R$ 33,40', '+1,05'], ['ROCK', 'R$ 29,90', '-0,45'],
-	['SOUL', 'R$ 88,00', '+2,10'], ['AGULHA', 'R$ 64,30', '+0,05'], ['CAPA PLÁSTICA', 'R$ 1,20', '+0,00'], ['FITA CASSETE', 'R$ 7,15', '-0,85'],
+const drawers = tally(records.map((r) => r.drawer));
+const subs = (drawer: string) => tally(records.filter((r) => r.drawer === drawer).map((r) => r.sub));
+const columns = [
+	{ title: 'Por década', links: tally(records.map(decade)).map(([d, n]) => [`Anos ${d.slice(2)}`, url(`decada/${d}/`), n] as const) },
+	{ title: 'Por selo', links: tally(records.map((r) => r.label)).map(([l, n]) => [l, url(`selo/${slug(l)}/`), n] as const) },
+	{ title: 'Boletim', links: editions.map((e) => [`Edição de ${date(e)}`, url(`novidades/${e}/`), records.filter((r) => r.edition === e).length] as const) },
 ];
-const cities = [
-	['Peruíbe', 'America/Sao_Paulo'], ['Kingston', 'America/Jamaica'], ['Lisboa', 'Europe/Lisbon'],
-	['Lagos', 'Africa/Lagos'], ['Luanda', 'Africa/Luanda'], ['Tóquio', 'Asia/Tokyo'],
-];
-const hearings = [
-	['2027-01-09', 'Marlene Quartzo', 'Audição comentada de Recesso', 'Cabine 1'],
-	['2027-02-13', 'Trio Almoxarifado', 'Forró de inventário', 'Sala de espera'],
-	['2027-03-20', 'As Datilógrafas', 'Três vias, ao vivo', 'Guichê 2'],
-];
-const index = [['expediente', 'Expediente'], ['loja', 'Loja'], ['acervo', 'Acervo'], ['audicoes', 'Audições'], ['boletim', 'Boletim'], ['contato', 'Contato']];
-const updated = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const latest = records.slice(0, 5);
+const updated = date(new Date().toISOString().slice(0, 10));
 ---
 
-<Base title="Departamento Municipal de Discos">
-	<main>
-		<div class="ticker" aria-label="Cotações fictícias de disco usado">
-			<div>
-				{[0, 1].map((copy) => (
-					<ul aria-hidden={copy ? 'true' : undefined}>
-						{quotes.map(([name, price, change]) => <li><span>{name}</span> {price} <b>{change}</b></li>)}
-					</ul>
-				))}
-			</div>
-		</div>
-		<hr />
-		<ul class="clocks">
-			{cities.map(([city, zone]) => (
-				<li data-zone={zone}>
-					<h2>{city}</h2>
-					<svg viewBox="0 0 100 100" aria-hidden="true">
-						<circle cx="50" cy="50" r="48" fill="none" stroke="#000" />
-						{Array.from({ length: 12 }, (_, i) => <line x1="50" y1="5" x2="50" y2="11" stroke="#000" stroke-width="2" transform={`rotate(${i * 30} 50 50)`} />)}
-						{Array.from({ length: 12 }, (_, i) => {
-							const a = ((i + 1) * Math.PI) / 6;
-							return <text x={(50 + 33 * Math.sin(a)).toFixed(1)} y={(52.5 - 33 * Math.cos(a)).toFixed(1)}>{i + 1}</text>;
-						})}
-						<line class="hour" x1="50" y1="50" x2="50" y2="28" stroke="#000" stroke-width="3" />
-						<line class="minute" x1="50" y1="50" x2="50" y2="14" stroke="#000" stroke-width="2" />
-						<line class="second" x1="50" y1="50" x2="50" y2="12" stroke="#000" />
-						<circle cx="50" cy="50" r="3" />
-					</svg>
-					<p class="date">&nbsp;</p>
-				</li>
+<Page>
+	<h1 class="hidden">Departamento Municipal de Discos</h1>
+	<table class="directory">
+		<caption>Gavetas do acervo ({records.length} discos)</caption>
+		<tbody>
+			{Array.from({ length: Math.ceil(drawers.length / 2) }, (_, row) => (
+				<tr>
+					{drawers.slice(row * 2, row * 2 + 2).map(([drawer, count]) => (
+						<td>
+							<a class="drawer" href={url(`gaveta/${slug(drawer)}/`)}>{drawer}</a> ({count})
+							<ul class="subs">
+								{subs(drawer).map(([sub, n]) => <li><a href={url(`gaveta/${slug(sub)}/`)}>{sub}</a> ({n})</li>)}
+							</ul>
+						</td>
+					))}
+				</tr>
 			))}
-		</ul>
-		<hr />
-		<div class="cover">
-			<div>
-				<h1>Departamento Municipal de Discos</h1>
-				<p class="small">Inscrição municipal (fictícia): 047.1974/0001</p>
-				<ul>{index.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
-			</div>
-			<figure><Image src={engraving} widths={[360, 720]} sizes="(max-width: 768px) 200px, 380px" alt="Gravura em preto e branco de um gramofone" loading="eager" /></figure>
-		</div>
-		<hr />
+		</tbody>
+	</table>
 
-		<h2 id="expediente">Expediente</h2>
-		<table>
-			<thead><tr><th>Dias</th><th>Horário</th><th>Local</th><th class="extra">Observação</th></tr></thead>
-			<tbody>
-				<tr><td>Terça a sexta</td><td>10h às 19h</td><td>Guichê 2</td><td class="extra">Almoço não interrompe a música</td></tr>
-				<tr><td>Sábado</td><td>10h às 14h</td><td>Guichê 1</td><td class="extra">Trocas somente com a capa</td></tr>
-			</tbody>
-		</table>
-		<hr />
+	<div class="columns">
+		{columns.map((column) => (
+			<section>
+				<h2>{column.title}</h2>
+				<ul>{column.links.map(([label, href, n]) => <li><a href={href}>{label}</a> ({n})</li>)}</ul>
+			</section>
+		))}
+	</div>
 
-		<h2 id="loja">Loja</h2>
-		<a class="button" href={url('loja/')}>Seção de vendas do Departamento</a>
-		<table>
-			<thead><tr><th>Disco</th><th class="extra">Parecer</th><th>Preço</th><th>Links</th></tr></thead>
-			<tbody>
-				{records.map((r) => (
-					<tr><td>{r.title}</td><td class="extra">{r.note}</td><td class="nowrap">{money(r.price)}</td><td><a href={url(`loja/${r.id}/`)}>{r.soldOut ? 'Esgotado' : 'Comprar'}</a></td></tr>
-				))}
-			</tbody>
-		</table>
-		<hr />
+	<h2>Chegaram nesta semana</h2>
+	<table class="latest">
+		<tbody>
+			{latest.map((r) => (
+				<tr>
+					<td><a href={url(`disco/${r.id}/`)}>{r.title}</a><br />{r.artist}</td>
+					<td class="price">{r.soldOut ? 'esgotado' : money(r.price)}</td>
+				</tr>
+			))}
+		</tbody>
+	</table>
+	<p><a href={url('novidades/')}>Ler o boletim inteiro, com resenhas</a></p>
 
-		<h2 id="acervo">Acervo</h2>
-		<table>
-			<thead><tr><th class="extra num">#</th><th class="extra">Lançamento</th><th>Título</th><th>Artista</th><th class="extra">Gaveta</th><th>Links</th></tr></thead>
-			<tbody>
-				{records.map((r) => (
-					<tr><td class="extra">{r.number}</td><td class="extra nowrap">{r.date}</td><td>{r.title}</td><td>{r.artist}</td><td class="extra">{r.genre}</td>
-						<td class="links"><a href={url(`loja/${r.id}/`)}>Ficha</a><a href={url(`loja/${r.id}/#faixas`)}>Faixas</a></td></tr>
-				))}
-			</tbody>
-		</table>
-		<hr />
-
-		<h2 id="audicoes">Audições</h2>
-		<table>
-			<thead><tr><th>Data</th><th>Artista</th><th>Ato</th><th class="extra">Local</th></tr></thead>
-			<tbody>
-				{hearings.map(([date, artist, act, place]) => <tr><td class="nowrap">{date}</td><td>{artist}</td><td>{act}</td><td class="extra">{place}</td></tr>)}
-			</tbody>
-		</table>
-		<hr />
-
-		<h2 id="boletim">Boletim</h2>
-		<a class="button" href={url('newsletter/')}>Boletim do Departamento de Discos</a>
-		<hr />
-
-		<h2 id="contato">Contato</h2>
-		<p>protocolo@discos.example</p>
-		<p class="small">O Departamento Municipal de Discos não existe. Projeto de portfólio de <a href="https://github.com/trindadeeesx">trindadeeesx</a>: artistas, discos, datas, cotações e preços são inventados.</p>
-		<hr />
-	</main>
-	<footer>
-		<p>© 2026 Departamento Municipal de Discos</p>
-		<div><p>Última atualização do site: {updated}</p><p>Você é o visitante nº <span id="visitor">00047</span></p></div>
-	</footer>
-	<script>
-		import '../scripts/home';
-	</script>
-</Base>
+	<p class="counter">Última atualização em {updated}. Você é o visitante nº <span id="visitor">00047</span> (número sorteado).</p>
+</Page>

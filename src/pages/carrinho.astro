@@ -1,23 +1,18 @@
 ---
-import Store from '../layouts/Store.astro';
+import Page from '../layouts/Page.astro';
 import { records } from '../data/records';
 import { url } from '../lib/urls';
-const catalog = records.map(({ id, title, price }) => ({ id, title, price }));
+const catalog = records.map(({ id, title, artist, price }) => ({ id, title, artist, price }));
 ---
 
-<Store title="Carrinho">
-	<div class="columns">
-		<div class="block">
-			<h1>Carrinho</h1>
-			<p id="empty">Seu carrinho está vazio.</p>
-			<ul id="lines"></ul>
-			<p id="total" class="total" hidden></p>
-			<button type="button" class="wide" id="checkout" hidden>Protocolar pedido</button>
-			<p id="done" role="status" hidden></p>
-			<a class="wide" href={url('loja/')}>Continuar na loja</a>
-			<p class="muted">Demonstração: nada é cobrado nem enviado.</p>
-		</div>
-		<div></div>
-	</div>
+<Page title="Carrinho" heading="Seu requerimento">
+	<p id="empty">Nada requerido ainda. <a href={url('novidades/')}>Ver as novidades</a>.</p>
+	<table id="cart" hidden>
+		<thead><tr><th>Disco</th><th>Preço</th><th></th></tr></thead>
+		<tbody id="lines"></tbody>
+		<tfoot><tr><th>Total</th><th id="total"></th><th></th></tr></tfoot>
+	</table>
+	<p><button type="button" id="checkout" hidden>Protocolar requerimento</button></p>
+	<p id="done" role="status" hidden></p>
 	<script id="catalog" type="application/json" set:html={JSON.stringify(catalog)} />
-</Store>
+</Page>
