@@ -1,0 +1,23 @@
+---
+import Store from '../layouts/Store.astro';
+import { records } from '../data/records';
+import { url } from '../lib/urls';
+const catalog = records.map(({ id, title, price }) => ({ id, title, price }));
+---
+
+<Store title="Carrinho">
+	<div class="columns">
+		<div class="block">
+			<h1>Carrinho</h1>
+			<p id="empty">Seu carrinho está vazio.</p>
+			<ul id="lines"></ul>
+			<p id="total" class="total" hidden></p>
+			<button type="button" class="wide" id="checkout" hidden>Protocolar pedido</button>
+			<p id="done" role="status" hidden></p>
+			<a class="wide" href={url('loja/')}>Continuar na loja</a>
+			<p class="muted">Demonstração: nada é cobrado nem enviado.</p>
+		</div>
+		<div></div>
+	</div>
+	<script id="catalog" type="application/json" set:html={JSON.stringify(catalog)} />
+</Store>

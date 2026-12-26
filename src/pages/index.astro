@@ -1,145 +1,128 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/courier-prime/400.css';
-import '@fontsource/courier-prime/700.css';
-import '../styles/global.css';
-import Capa from '../components/Capa.astro';
-import { discos } from '../data/discos';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+import engraving from '../assets/engraving.png';
+import { records } from '../data/records';
+import { money, url } from '../lib/urls';
 
-const title = 'Departamento Municipal de Discos';
-const description = 'Loja de vinil fictícia com cara de repartição pública. Retire sua senha, abra o arquivo e protocole seu requerimento.';
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const og = new URL(`${base}og.png`, Astro.site).href;
+const quotes = [
+	['SAMBA', 'R$ 42,10', '+0,35'], ['BOLERO', 'R$ 18,75', '-0,20'], ['FORRÓ', 'R$ 33,40', '+1,05'], ['ROCK', 'R$ 29,90', '-0,45'],
+	['SOUL', 'R$ 88,00', '+2,10'], ['AGULHA', 'R$ 64,30', '+0,05'], ['CAPA PLÁSTICA', 'R$ 1,20', '+0,00'], ['FITA CASSETE', 'R$ 7,15', '-0,85'],
+];
+const cities = [
+	['Peruíbe', 'America/Sao_Paulo'], ['Kingston', 'America/Jamaica'], ['Lisboa', 'Europe/Lisbon'],
+	['Lagos', 'Africa/Lagos'], ['Luanda', 'Africa/Luanda'], ['Tóquio', 'Asia/Tokyo'],
+];
+const hearings = [
+	['2027-01-09', 'Marlene Quartzo', 'Audição comentada de Recesso', 'Cabine 1'],
+	['2027-02-13', 'Trio Almoxarifado', 'Forró de inventário', 'Sala de espera'],
+	['2027-03-20', 'As Datilógrafas', 'Três vias, ao vivo', 'Guichê 2'],
+];
+const index = [['expediente', 'Expediente'], ['loja', 'Loja'], ['acervo', 'Acervo'], ['audicoes', 'Audições'], ['boletim', 'Boletim'], ['contato', 'Contato']];
+const updated = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 ---
 
-<!doctype html>
-<html lang="pt-BR">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<title>{title}</title>
-		<meta name="description" content={description} />
-		<meta name="theme-color" content="#9fc2b0" />
-		<meta property="og:type" content="website" />
-		<meta property="og:locale" content="pt_BR" />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:image" content={og} />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-		<meta name="twitter:card" content="summary_large_image" />
-		<link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-	</head>
-	<body>
-		<main>
-			<section class="balcao" aria-labelledby="nome">
-				<h1 id="nome" class="placa"><span>Departamento</span> <span>Municipal de</span> <span class="grande">Discos</span></h1>
+<Base title="Departamento Municipal de Discos">
+	<main>
+		<div class="ticker" aria-label="Cotações fictícias de disco usado">
+			<div>
+				{[0, 1].map((copy) => (
+					<ul aria-hidden={copy ? 'true' : undefined}>
+						{quotes.map(([name, price, change]) => <li><span>{name}</span> {price} <b>{change}</b></li>)}
+					</ul>
+				))}
+			</div>
+		</div>
+		<hr />
+		<ul class="clocks">
+			{cities.map(([city, zone]) => (
+				<li data-zone={zone}>
+					<h2>{city}</h2>
+					<svg viewBox="0 0 100 100" aria-hidden="true">
+						<circle cx="50" cy="50" r="48" fill="none" stroke="#000" />
+						{Array.from({ length: 12 }, (_, i) => <line x1="50" y1="5" x2="50" y2="11" stroke="#000" stroke-width="2" transform={`rotate(${i * 30} 50 50)`} />)}
+						{Array.from({ length: 12 }, (_, i) => {
+							const a = ((i + 1) * Math.PI) / 6;
+							return <text x={(50 + 33 * Math.sin(a)).toFixed(1)} y={(52.5 - 33 * Math.cos(a)).toFixed(1)}>{i + 1}</text>;
+						})}
+						<line class="hour" x1="50" y1="50" x2="50" y2="28" stroke="#000" stroke-width="3" />
+						<line class="minute" x1="50" y1="50" x2="50" y2="14" stroke="#000" stroke-width="2" />
+						<line class="second" x1="50" y1="50" x2="50" y2="12" stroke="#000" />
+						<circle cx="50" cy="50" r="3" />
+					</svg>
+					<p class="date">&nbsp;</p>
+				</li>
+			))}
+		</ul>
+		<hr />
+		<div class="cover">
+			<div>
+				<h1>Departamento Municipal de Discos</h1>
+				<p class="small">Inscrição municipal (fictícia): 047.1974/0001</p>
+				<ul>{index.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+			</div>
+			<figure><Image src={engraving} widths={[360, 720]} sizes="(max-width: 768px) 200px, 380px" alt="Gravura em preto e branco de um gramofone" loading="eager" /></figure>
+		</div>
+		<hr />
 
-				<div class="painel" aria-live="polite">
-					<p>Senha <strong id="painel-senha">046</strong></p>
-					<p>Guichê <strong id="painel-guiche">1</strong></p>
-				</div>
+		<h2 id="expediente">Expediente</h2>
+		<table>
+			<thead><tr><th>Dias</th><th>Horário</th><th>Local</th><th class="extra">Observação</th></tr></thead>
+			<tbody>
+				<tr><td>Terça a sexta</td><td>10h às 19h</td><td>Guichê 2</td><td class="extra">Almoço não interrompe a música</td></tr>
+				<tr><td>Sábado</td><td>10h às 14h</td><td>Guichê 1</td><td class="extra">Trocas somente com a capa</td></tr>
+			</tbody>
+		</table>
+		<hr />
 
-				<div class="maquina">
-					<button id="retirar" type="button">Retirar senha</button>
-					<div class="fenda"></div>
-					<div class="boca">
-						<div class="senha" id="senha" aria-hidden="true">
-							<p>Departamento de Discos</p>
-							<p class="num">047</p>
-							<p id="senha-hora">Aguarde ser chamado</p>
-						</div>
-					</div>
-				</div>
+		<h2 id="loja">Loja</h2>
+		<a class="button" href={url('loja/')}>Seção de vendas do Departamento</a>
+		<table>
+			<thead><tr><th>Disco</th><th class="extra">Parecer</th><th>Preço</th><th>Links</th></tr></thead>
+			<tbody>
+				{records.map((r) => (
+					<tr><td>{r.title}</td><td class="extra">{r.note}</td><td class="nowrap">{money(r.price)}</td><td><a href={url(`loja/${r.id}/`)}>{r.soldOut ? 'Esgotado' : 'Comprar'}</a></td></tr>
+				))}
+			</tbody>
+		</table>
+		<hr />
 
-				<p class="fala" id="fala">Atendemos por ordem de chegada. Você é o próximo.</p>
-				<a class="atalho" href="#arquivo">Entrar sem senha</a>
-			</section>
+		<h2 id="acervo">Acervo</h2>
+		<table>
+			<thead><tr><th class="extra num">#</th><th class="extra">Lançamento</th><th>Título</th><th>Artista</th><th class="extra">Gaveta</th><th>Links</th></tr></thead>
+			<tbody>
+				{records.map((r) => (
+					<tr><td class="extra">{r.number}</td><td class="extra nowrap">{r.date}</td><td>{r.title}</td><td>{r.artist}</td><td class="extra">{r.genre}</td>
+						<td class="links"><a href={url(`loja/${r.id}/`)}>Ficha</a><a href={url(`loja/${r.id}/#faixas`)}>Faixas</a></td></tr>
+				))}
+			</tbody>
+		</table>
+		<hr />
 
-			<section class="arquivo" id="arquivo" aria-labelledby="t-arquivo">
-				<header>
-					<h2 id="t-arquivo">Arquivo</h2>
-					<p>Oito fichas. Role para folhear e requeira o que quiser levar.</p>
-				</header>
+		<h2 id="audicoes">Audições</h2>
+		<table>
+			<thead><tr><th>Data</th><th>Artista</th><th>Ato</th><th class="extra">Local</th></tr></thead>
+			<tbody>
+				{hearings.map(([date, artist, act, place]) => <tr><td class="nowrap">{date}</td><td>{artist}</td><td>{act}</td><td class="extra">{place}</td></tr>)}
+			</tbody>
+		</table>
+		<hr />
 
-				<ol class="fichas">
-					{discos.map((d, i) => (
-						<li class={`ficha ${d.papel}`} style={`--i:${i}`} data-id={d.id}>
-							<p class="aba">{d.gaveta}</p>
-							<div class="papel">
-								<div class="vitrine">
-									<div class="vinil" aria-hidden="true"><span></span></div>
-									<div class="envelope"><Capa disco={d} /></div>
-								</div>
-								<h3>{d.album}</h3>
-								<p class="artista">{d.artista}, {d.ano}</p>
-								<p class="parecer">{d.parecer}</p>
-								<div class="acoes">
-									<p class="preco">R$ {d.preco}</p>
-									<button type="button" class="ouvir">Ouvir</button>
-									<button type="button" class="requerer" aria-pressed="false">Requerer</button>
-								</div>
-							</div>
-						</li>
-					))}
-				</ol>
-			</section>
+		<h2 id="boletim">Boletim</h2>
+		<a class="button" href={url('newsletter/')}>Boletim do Departamento de Discos</a>
+		<hr />
 
-			<section class="audicao" id="audicao" aria-labelledby="t-audicao">
-				<h2 id="t-audicao">Cabine de audição</h2>
-				<div class="toca">
-					<div class="prato" id="prato"><div class="vinil"><span id="selo">{discos[0]!.album}</span></div></div>
-					<div class="braco" id="braco" aria-hidden="true"></div>
-				</div>
-				<p class="tocando"><strong id="t-album">{discos[0]!.album}</strong><br /><span id="t-artista">{discos[0]!.artista}</span></p>
-				<ol class="faixas" id="faixas">{discos[0]!.faixas.map((f) => <li>{f}</li>)}</ol>
-				<button type="button" id="agulha" aria-pressed="false">Baixar a agulha</button>
-				<p class="nota">A cabine é de mentira e não sai som: os discos não existem.</p>
-			</section>
-
-			<section class="requerimento" id="requerimento" aria-labelledby="t-req">
-				<form id="form" class="folha">
-					<h2 id="t-req">Requerimento de aquisição de disco</h2>
-					<label for="nome-req">Requerente</label>
-					<input id="nome-req" name="nome" autocomplete="off" placeholder="seu nome" maxlength="40" />
-					<p class="rotulo">Venho requerer:</p>
-					<ul id="itens"></ul>
-					<p class="vazio" id="vazio">Nada ainda. <a href="#arquivo">Abra o arquivo</a> e toque em Requerer.</p>
-					<p class="total">Total <strong id="total">R$ 0</strong></p>
-					<button type="submit" id="protocolar" disabled>Protocolar</button>
-					<div class="carimbo" id="carimbo" role="status" hidden>
-						<strong>Deferido</strong>
-						<span id="protocolo"></span>
-					</div>
-					<p class="nota">Projeto fictício: nada é enviado, cobrado ou guardado.</p>
-				</form>
-			</section>
-
-			<section class="mural" aria-labelledby="t-mural">
-				<h2 id="t-mural">Quadro de avisos</h2>
-				<ul>
-					<li class="amarelo">É proibido riscar o disco do próximo.</li>
-					<li class="rosa">Expediente: terça a sábado, das 10h às 19h. Almoço não interrompe a música.</li>
-					<li class="azul">Trocas mediante apresentação do disco, da capa e de uma boa história.</li>
-					<li>O ventilador está em manutenção desde 1983.</li>
-				</ul>
-			</section>
-		</main>
-
-		<footer>
-			<p>O Departamento Municipal de Discos não existe. É um projeto de portfólio: artistas, álbuns, capas e preços foram inventados.</p>
-			<p><a href="https://github.com/trindadeeesx">github.com/trindadeeesx</a></p>
-		</footer>
-
-		<nav class="barra" aria-label="Sua senha e seu requerimento">
-			<a href="#arquivo">Arquivo</a>
-			<p>Senha <strong id="barra-senha">sem</strong></p>
-			<a href="#requerimento">Requerimento <strong id="qtd">0</strong></a>
-		</nav>
-
-		<script id="dados" type="application/json" set:html={JSON.stringify(discos)} />
-		<script>
-			import '../scripts/balcao';
-		</script>
-	</body>
-</html>
+		<h2 id="contato">Contato</h2>
+		<p>protocolo@discos.example</p>
+		<p class="small">O Departamento Municipal de Discos não existe. Projeto de portfólio de <a href="https://github.com/trindadeeesx">trindadeeesx</a>: artistas, discos, datas, cotações e preços são inventados.</p>
+		<hr />
+	</main>
+	<footer>
+		<p>© 2026 Departamento Municipal de Discos</p>
+		<div><p>Última atualização do site: {updated}</p><p>Você é o visitante nº <span id="visitor">00047</span></p></div>
+	</footer>
+	<script>
+		import '../scripts/home';
+	</script>
+</Base>

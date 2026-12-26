@@ -1,0 +1,62 @@
+---
+// Product "photo": an invented sleeve with the record half out, drawn in SVG.
+import type { Item } from '../data/records';
+interface Props { record: Item }
+const { record } = Astro.props;
+const { id, title, artist, number } = record;
+const dark = ['ponto-facultativo', 'aguarde-ser-chamada', 'recesso', 'protocolo'].includes(id);
+const paper = dark ? '#111' : id === 'sambas-de-segunda-via' ? '#d9d2c3' : id === 'baiao-de-arquivo' ? '#c9b98f' : '#fbfbf8';
+const ink = dark ? '#eee' : '#141414';
+---
+
+<svg class="sleeve" viewBox="0 0 320 240" role="img" aria-label={`Capa inventada de ${title}, de ${artist}`}>
+	<g transform="translate(206 120)">
+		<circle r="92" fill="#151515" />
+		{[84, 76, 68, 60, 52, 44].map((r) => <circle r={r} fill="none" stroke="#333" stroke-width="0.7" />)}
+		<circle r="30" fill="#e8e6df" />
+		<circle r="2.5" fill="#151515" />
+	</g>
+	<g transform="translate(14 20)">
+		<rect width="200" height="200" fill={paper} stroke="#999" stroke-width="0.6" />
+		{id === 'ponto-facultativo' && Array.from({ length: 22 }, (_, i) => <rect x="24" y={40 + i * 5.6} width={40 + ((i * 67) % 112)} height="1.6" fill={ink} />)}
+		{id === 'protocolo' && (
+			<g fill="none" stroke={ink} stroke-width="1.4">
+				<rect x="46" y="52" width="108" height="96" /><rect x="51" y="57" width="98" height="86" />
+				<text x="100" y="108" text-anchor="middle" fill={ink} stroke="none" font-size="30">0047</text>
+			</g>
+		)}
+		{id === 'aguarde-ser-chamada' && Array.from({ length: 5 }, (_, row) => Array.from({ length: 8 }, (_, col) => <circle cx={37 + col * 18} cy={56 + row * 20} r={row === 2 && col === 5 ? 6 : 2} fill={ink} />))}
+		{id === 'recesso' && (
+			<g stroke={ink} fill="none">
+				<path d="M20 122h160" />
+				<path d="M62 122a38 38 0 0 1 76 0" />
+				{[130, 137, 145, 154].map((y, i) => <path d={`M${56 + i * 9} ${y}h${88 - i * 18}`} />)}
+			</g>
+		)}
+		{id === 'sambas-de-segunda-via' && (
+			<g stroke={ink} fill="none" stroke-width="1.2">
+				{Array.from({ length: 11 }, (_, i) => <path d={`M20 ${62 + i * 9}q20-12 40 0t40 0t40 0t40 0`} />)}
+			</g>
+		)}
+		{id === 'em-tres-vias' && (
+			<g fill="none" stroke={ink}>
+				<rect x="50" y="48" width="70" height="92" /><rect x="65" y="56" width="70" height="92" fill={paper} /><rect x="80" y="64" width="70" height="92" fill={paper} />
+				{[80, 90, 100, 110, 120, 130, 140].map((y, i) => <path d={`M88 ${y}h${54 - (i % 3) * 11}`} />)}
+			</g>
+		)}
+		{id === 'baiao-de-arquivo' && (
+			<g stroke={ink} fill="none" stroke-width="2.2">
+				{Array.from({ length: 9 }, (_, i) => <path d={`M${40 + i * 15} 52l8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8`} />)}
+			</g>
+		)}
+		{id === 'firma-reconhecida' && (
+			<g stroke={ink} fill="none">
+				<path d="M34 112c18-56 40-70 38-42-2 30-30 66-16 62s30-52 44-48-10 44 4 42 22-30 34-28-4 24 10 22 14-12 22-18" stroke-width="1.6" />
+				<path d="M30 140h140" />
+			</g>
+		)}
+		<text x="12" y="24" font-size="13" font-weight="700" fill={ink}>{title}</text>
+		<text x="12" y="177" font-size="10" fill={ink}>{artist}</text>
+		<text x="12" y="190" font-size="9" fill={ink}>DMD {String(number).padStart(3, '0')}</text>
+	</g>
+</svg>
